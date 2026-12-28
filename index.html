@@ -109,13 +109,21 @@
     background: rgba(10,12,38,.5); backdrop-filter: blur(5px); border-radius: 20px;
     display: grid; place-items: center; touch-action: none; }
   .tbtn.pressed { background: rgba(255,207,63,.75); color: #20130a; transform: scale(.95); }
-  .steer { width: 62px; height: 84px; font-size: 30px; }
-  #btnGas { width: 76px; height: 104px; font-size: 11.5px; letter-spacing: .02em;
-    background: rgba(46,160,67,.55); }
+  .steer { width: 72px; height: 100px; font-size: 36px; }
+  #btnGas { width: 94px; height: 116px; font-size: 13px; letter-spacing: .02em;
+    background: rgba(46,160,67,.62); }
   #btnGas.pressed { background: rgba(74,222,128,.85); }
-  #btnBrake { width: 56px; height: 76px; font-size: 11px; background: rgba(230,57,70,.5); }
+  #btnBrake { width: 62px; height: 88px; font-size: 12px; background: rgba(230,57,70,.58); }
   #btnBrake.pressed { background: rgba(230,57,70,.9); color: #fff; }
-  #btnNitro { width: 62px; height: 88px; font-size: 12px; background: rgba(255,138,61,.5); }
+  #btnNitro { width: 70px; height: 98px; font-size: 13px; background: rgba(255,138,61,.58); }
+  @media (max-width: 560px) {
+    #touch { padding-inline: 8px; }
+    .tgroup { gap: 6px; }
+    .steer { width: clamp(54px, 17vw, 70px); height: 94px; font-size: 34px; border-radius: 17px; }
+    #btnGas { width: clamp(72px, 23vw, 90px); height: 108px; font-size: 11px; }
+    #btnBrake { width: clamp(48px, 15vw, 58px); height: 82px; font-size: 10px; }
+    #btnNitro { width: clamp(54px, 17vw, 66px); height: 92px; font-size: 11px; }
+  }
   #btnNitro.pressed { background: rgba(255,207,63,.9); }
 
   /* ---------- Menu / finish overlays ---------- */
@@ -363,7 +371,7 @@ var canvas = document.getElementById("scene");
 var ctx = canvas.getContext("2d");
 var W = 0, H = 0, DPR = 1;
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = Math.min(window.devicePixelRatio || 1, 1.25);
   W = window.innerWidth; H = window.innerHeight;
   canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -409,7 +417,7 @@ var detail = document.getElementById("carDetail");
 
 /* ---------- pista ---------- */
 var SEG = 200, RUMBLE = 3, ROAD_W = 2000, CAM_H = 1080, CAM_DEPTH = 0.84;
-var PLAYER_Z = CAM_H * CAM_DEPTH, DRAW_DIST = 190, FOG = 5.2;
+var PLAYER_Z = CAM_H * CAM_DEPTH, DRAW_DIST = 145, FOG = 5.2;
 var segments = [], trackLength = 0, finishZ = 0;
 
 function lastY() { return segments.length === 0 ? 0 : segments[segments.length-1].p2.world.y; }
@@ -451,6 +459,17 @@ function buildTrack() {
   addStraight(22);        addCurve(30, 3.6, 18);
   addHill(30, -16);       addCurve(38, -2.8, -10);
   addStraight(26);
+  /* trecho extra: mais retas longas e curvas abertas para ultrapassagens */
+  addStraight(72);
+  addCurve(42, 1.8, 5);
+  addStraight(54);
+  addCurve(48, -2.0, -6);
+  addHill(36, 18);
+  addStraight(66);
+  addCurve(42, 2.4, -8);
+  addStraight(54);
+  addCurve(48, -1.7, 4);
+  addStraight(60);
   /* fecha o circuito (modo demonstração) nivelando a altura */
   var remainingY = -lastY()/SEG;
   addRoad(20, 20, 20, 0, remainingY);
@@ -500,7 +519,7 @@ var MAX_SPEED = 6400;
 var state = "menu"; /* menu | countdown | race | paused | finish */
 var position = 0, playerX = 0, speed = 0, skyOff = 0, hillOff = 0, cityOff = 0;
 var steerVis = 0, shake = 0, offroad = false;
-var raceTime = 0, topKmhSeen = 0, overtakes = 0, posRank = 20;
+var raceTime = 0, topKmhSeen = 0, overtakes = 0, posRank = 30;
 var nitro = 3, nitroTime = 0, fuel = 100, fuelWarned = false;
 var countT = 0, countStep = -1, finishT = 0, crashCooldown = 0;
 var traffic = [], pickups = [], particles = [], fireworks = [];
@@ -556,8 +575,8 @@ function resetRace() {
   traffic = []; pickups = []; particles = []; fireworks = [];
   musicTimer = 0; musicStep = 0;
   var i;
-  // 19 rivais + o carro do jogador = grid completo de 20 posições.
-  for (i=0;i<19;i++) traffic.push(spawnTraffic(9000 + i*4300 + Math.random()*2200));
+  // 29 rivais + o carro do jogador: pelotão maior para mais ultrapassagens.
+  for (i=0;i<29;i++) traffic.push(spawnTraffic(9000 + i*3600 + Math.random()*2600));
   for (i=0;i<9;i++) pickups.push(spawnPickup(16000 + i*30000 + Math.random()*9000, i%2? "fuel":"balloon"));
   updateHUD(true);
 }
@@ -1451,7 +1470,7 @@ function update(dt, now) {
       c.z += c.speed*dt;
       if (state==="race" && !c.passed && oldZ > position+PLAYER_Z && c.z <= position+PLAYER_Z && speed > c.speed) {
         c.passed = true; overtakes++;
-        posRank = Math.max(1, 20-overtakes);
+        posRank = Math.max(1, 30-overtakes);
         if (posRank === 1) { toast("🏆 LIDERANÇA, PAI!"); }
         else if (posRank <= 5) toast("P"+posRank+"! TOP 5! 🔥");
         else toast("ULTRAPASSAGEM! P"+posRank);
@@ -1467,7 +1486,7 @@ function update(dt, now) {
         burstSparks();
       }
       if (c.z < position - 7000) {
-        if (state==="race" && position < finishZ - 60000 && overtakes < 24) {
+        if (state==="race" && position < finishZ - 60000 && overtakes < 40) {
           traffic[i] = spawnTraffic(42000 + Math.random()*34000);
         } else traffic.splice(i,1);
       }
