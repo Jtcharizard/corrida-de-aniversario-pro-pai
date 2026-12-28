@@ -19,8 +19,6 @@
   button { font-family: inherit; cursor: pointer; }
   #game { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
   #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .vignette { position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(120% 90% at 50% 42%, transparent 55%, rgba(5,6,24,.42) 100%); }
 
   /* ---------- HUD ---------- */
   #hud { position: absolute; inset: 0; pointer-events: none; display: none; }
@@ -40,7 +38,7 @@
   #timeVal { font-size: clamp(18px, 4.4vw, 28px); line-height: 1.15; }
   .hud-btns { display: flex; gap: 8px; pointer-events: auto; }
   .icon-btn { width: 46px; height: 46px; border-radius: 14px; border: 2px solid rgba(255,247,232,.28);
-    background: rgba(10,12,38,.62); color: #fff7e8; font-size: 19px; display: grid; place-items: center; backdrop-filter: blur(6px); }
+    background: rgba(10,12,38,.62); color: #fff7e8; font-size: 19px; display: grid; place-items: center; backdrop-filter: none; }
   .icon-btn:active { transform: scale(.94); }
 
   #minimap { position: absolute; left: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 86px);
@@ -100,16 +98,16 @@
 
   /* ---------- Touch controls ---------- */
   #touch { position: absolute; inset-inline: 0; bottom: 0; display: none;
-    justify-content: space-between; align-items: flex-end; padding: 0 12px;
+    justify-content: space-between; align-items: flex-end; padding: 0 20px;
     padding-bottom: calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     pointer-events: none; }
   #touch.on { display: flex; }
-  .tgroup { display: flex; gap: 8px; align-items: flex-end; pointer-events: auto; }
+  .tgroup { display: flex; gap: 16px; align-items: flex-end; pointer-events: auto; }
   .tbtn { border: 2px solid rgba(255,247,232,.4); color: #fff7e8; font-weight: 900;
-    background: rgba(10,12,38,.5); backdrop-filter: blur(5px); border-radius: 20px;
+    background: rgba(10,12,38,.5); backdrop-filter: none; border-radius: 20px;
     display: grid; place-items: center; touch-action: none; }
   .tbtn.pressed { background: rgba(255,207,63,.75); color: #20130a; transform: scale(.95); }
-  .steer { width: 72px; height: 100px; font-size: 36px; }
+  .steer { width: 72px; height: 100px; }
   #btnGas { width: 94px; height: 116px; font-size: 13px; letter-spacing: .02em;
     background: rgba(46,160,67,.62); }
   #btnGas.pressed { background: rgba(74,222,128,.85); }
@@ -117,8 +115,8 @@
   #btnBrake.pressed { background: rgba(230,57,70,.9); color: #fff; }
   #btnNitro { width: 70px; height: 98px; font-size: 13px; background: rgba(255,138,61,.58); }
   @media (max-width: 560px) {
-    #touch { padding-inline: 8px; }
-    .tgroup { gap: 6px; }
+    #touch { padding-inline: 16px; }
+    .tgroup { gap: 12px; }
     .steer { width: clamp(54px, 17vw, 70px); height: 94px; font-size: 34px; border-radius: 17px; }
     #btnGas { width: clamp(72px, 23vw, 90px); height: 108px; font-size: 11px; }
     #btnBrake { width: clamp(48px, 15vw, 58px); height: 82px; font-size: 10px; }
@@ -245,7 +243,6 @@
 <body>
 <div id="game">
   <canvas id="scene"></canvas>
-  <div class="vignette"></div>
 
   <!-- HUD -->
   <div id="hud">
@@ -253,8 +250,8 @@
       <div class="plate" id="posPlate"><div class="lab">POSIÇÃO</div><div id="posVal" class="led">20<small>/20</small></div></div>
       <div class="plate" id="timePlate"><div class="lab">TEMPO</div><div id="timeVal" class="led">0:00.0</div></div>
       <div class="hud-btns">
-        <button class="icon-btn" id="soundBtn" aria-label="Ligar ou desligar o som">🔊</button>
-        <button class="icon-btn" id="pauseBtn" aria-label="Pausar a corrida">⏸</button>
+        <button class="icon-btn" id="soundBtn" aria-label="Ligar ou desligar o som"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button>
+        <button class="icon-btn" id="pauseBtn" aria-label="Pausar a corrida"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
       </div>
     </div>
     <div id="minimap" aria-hidden="true">
@@ -284,12 +281,12 @@
   <!-- Touch -->
   <div id="touch">
     <div class="tgroup">
-      <button class="tbtn steer" id="btnLeft" aria-label="Virar para a esquerda">◀</button>
-      <button class="tbtn steer" id="btnRight" aria-label="Virar para a direita">▶</button>
+      <button class="tbtn steer" id="btnLeft" aria-label="Virar para a esquerda"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="tbtn steer" id="btnRight" aria-label="Virar para a direita"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
     <div class="tgroup">
       <button class="tbtn" id="btnBrake" aria-label="Frear">FREIO</button>
-      <button class="tbtn" id="btnNitro" aria-label="Usar nitro">🔥<br>NITRO</button>
+      <button class="tbtn" id="btnNitro" aria-label="Usar nitro"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.2 0 7-2.8 7-6.5 0-2.7-1.6-4.6-3.7-6.8-.2 2-1.2 2.8-2.1 3.3C13 7.5 10.7 4.2 8 2c.4 4.3-3 7.2-3 12.8C5 18.8 7.8 22 12 22Z"/><path d="M12 22c-1.8-1.1-2.5-2.6-2.2-4.2.2-1.2 1-2.2 2.1-3.2.1 1.5 1.1 2.2 1.8 2.9.8 1.5.1 3.4-1.7 4.5Z"/></svg><span>NITRO</span></button>
       <button class="tbtn" id="btnGas" aria-label="Acelerar">ACELERAR</button>
     </div>
   </div>
